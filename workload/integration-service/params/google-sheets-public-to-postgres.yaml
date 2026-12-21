@@ -1,0 +1,9 @@
+extract:
+  type: google-sheets-public
+  spreadsheet_id: 1oT9IQigV2Q8clVFTwZNGJFO0AeM-DicL91htqmDtJJg
+  sheet_id: 333729797
+load:
+  type: postgres
+  record_schema_file: schema/products.json
+  table_name: products
+  table_schema: public

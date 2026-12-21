@@ -19,6 +19,10 @@ env:
       {
         "language":"golang",
         "marker":"go.mod"
+      },
+      {
+        "language":"python",
+        "marker":"pyproject.toml"
       }
     ]
   UNIT_TESTING_WORKFLOWS: >-
@@ -26,6 +30,10 @@ env:
       {
         "language":"golang",
         "marker":"go.mod"
+      },
+      {
+        "language":"python",
+        "marker":"pyproject.toml"
       }
     ]
 
