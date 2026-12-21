@@ -101,7 +101,7 @@ jobs:
           fi
           matched=true
           echo "Linting workload/$workload"
-          (cd "workload/$workload" && uv run --locked --group dev ruff check internal)
+          (cd "workload/$workload" && uv run --locked --group dev ruff check src)
         done
 
         if [ "$matched" = false ]; then

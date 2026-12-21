@@ -10,13 +10,11 @@ ENV PYTHONUNBUFFERED=1 \
 WORKDIR /app
 
 COPY pyproject.toml uv.lock README.md ./
-COPY internal ./internal
+COPY src ./src
 
 ARG VERSION=0.1.0
 LABEL org.opencontainers.image.version="${VERSION}"
 
 RUN uv sync --frozen --no-dev
 
-EXPOSE 8000
-
-CMD ["uv", "run", "--frozen", "--no-dev", "integration-service"]
+CMD ["uv", "run", "--frozen", "--no-dev", "integration-service-cli"]

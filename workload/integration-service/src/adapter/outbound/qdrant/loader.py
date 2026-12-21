@@ -2,13 +2,14 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from functools import partial
 
-from application.port.outbound.loader import LoaderPort
 from cytoolz import pipe
 from langchain_core.documents import Document
 from langchain_core.embeddings import Embeddings
 from langchain_qdrant import QdrantVectorStore
-from pkg.util.transformer import ChunkTransformer, SchemaTransformer
 from qdrant_client import QdrantClient
+
+from application.port.outbound.loader import LoaderPort
+from shared.util.transformer import ChunkTransformer, SchemaTransformer
 
 
 @dataclass(frozen=True)

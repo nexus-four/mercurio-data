@@ -9,9 +9,9 @@ The package follows hexagonal boundaries:
 - `domain/` holds domain models and business rules.
 - `application/use_case/` holds orchestration.
 - `application/port/` defines interfaces required by use cases.
-- `adapter/inbound/` contains external entry points such as HTTP.
+- `adapter/inbound/` contains external entry points such as the CLI.
 - `adapter/outbound/` contains integrations implementing application ports.
-- The application package lives under `internal/`.
+- The application package lives under `src/`.
 
 ### Ingestion use case
 
@@ -49,9 +49,6 @@ implementations should propagate stage failures instead of returning a
 success-shaped result. The streaming adapter must observe the stop event and
 stop its source cleanly. Source-specific checkpointing and retry/idempotency
 policies must be defined by concrete adapters before relying on replay safety.
-
-The HTTP scaffold currently exposes only `GET /health`; concrete pipeline
-implementations and source/payload contracts remain feature work.
 
 ### Google Sheets API extractor
 
@@ -184,7 +181,7 @@ environment variables already provided by the container or server. When an env
 file is provided, existing process environment variables take precedence.
 
 ```bash
-uv run integration-service \
+uv run integration-service-cli \
   --params-file params/google-sheets-public-to-postgres.yaml \
   --env-file .env \
   --batch-size 250
@@ -205,8 +202,8 @@ From this directory:
 ```bash
 uv sync --group dev
 uv run pytest
-uv run ruff check internal
-uv run integration-service --help
+uv run ruff check src
+uv run integration-service-cli --help
 ```
 
 The repository root Makefile can build and run the container with:
@@ -215,5 +212,3 @@ The repository root Makefile can build and run the container with:
 make setup-env ENV=dev
 make start ENV=dev
 ```
-
-Set `INTEGRATION_SERVICE_HTTP_PORT` in `env/dev.env` to choose the host port.

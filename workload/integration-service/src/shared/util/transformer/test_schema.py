@@ -1,7 +1,8 @@
 import json
 
 import pytest
-from pkg.util.transformer.schema import SchemaTransformer
+
+from shared.util.transformer.schema import SchemaTransformer
 
 
 def test_schema_transformer_applies_defaults_without_mutating_input(

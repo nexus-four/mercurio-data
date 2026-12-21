@@ -4,6 +4,11 @@ from collections.abc import Sequence
 from pathlib import Path
 
 import yaml
+from dishka import make_container
+from dotenv import load_dotenv
+from langchain_openai import OpenAIEmbeddings
+from qdrant_client import QdrantClient
+
 from adapter.outbound.google_sheets.extractor import (
     GoogleSheetsExtractor,
     GoogleSheetsRequest,
@@ -11,11 +16,7 @@ from adapter.outbound.google_sheets.extractor import (
 from adapter.outbound.postgres.loader import PostgresLoader, PostgresLoadParams
 from adapter.outbound.qdrant.loader import QdrantLoader, QdrantLoadParams
 from application.use_case.ingestion import Ingestion
-from dishka import make_container
-from dotenv import load_dotenv
 from infrastructure.providers import IntegrationProvider
-from langchain_openai import OpenAIEmbeddings
-from qdrant_client import QdrantClient
 
 
 def _create_parser() -> argparse.ArgumentParser:
@@ -249,5 +250,3 @@ def main(argv: Sequence[str] | None = None) -> None:
             ingestion.cleanup()
 
 
-if __name__ == "__main__":
-    main()

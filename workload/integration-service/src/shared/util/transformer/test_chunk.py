@@ -1,4 +1,4 @@
-from pkg.util.transformer.chunk import ChunkTransformer
+from shared.util.transformer.chunk import ChunkTransformer
 
 
 def test_chunk_transformer_splits_text_and_preserves_metadata() -> None:

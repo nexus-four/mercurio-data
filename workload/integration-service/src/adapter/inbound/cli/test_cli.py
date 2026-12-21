@@ -2,13 +2,14 @@ import os
 from collections.abc import Iterable, Sequence
 from typing import Self
 
-import main as cli
 import pytest
+from langchain_openai import OpenAIEmbeddings
+from qdrant_client import QdrantClient
+
+from adapter.inbound.cli import app as cli
 from adapter.outbound.google_sheets.extractor import GoogleSheetsRequest
 from adapter.outbound.qdrant.loader import QdrantLoadParams
 from infrastructure.providers import IntegrationProvider
-from langchain_openai import OpenAIEmbeddings
-from qdrant_client import QdrantClient
 
 
 class FakeExtractor:

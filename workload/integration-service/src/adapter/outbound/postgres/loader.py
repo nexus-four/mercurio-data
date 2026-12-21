@@ -3,11 +3,12 @@ from dataclasses import dataclass
 from functools import partial
 
 import sqlalchemy as sa
-from application.port.outbound.loader import LoaderPort
 from cytoolz import pipe
-from pkg.util.transformer import SchemaTransformer
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import NoSuchTableError
+
+from application.port.outbound.loader import LoaderPort
+from shared.util.transformer import SchemaTransformer
 
 
 @dataclass(frozen=True)
