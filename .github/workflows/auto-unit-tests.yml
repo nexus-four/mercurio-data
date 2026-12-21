@@ -58,3 +58,46 @@ jobs:
         if [ "$matched" = false ]; then
           echo "No Go workloads matched marker: $marker"
         fi
+
+  python:
+    name: Test Python Workloads
+    if: contains(inputs.workflow-configs, '"language":"python"')
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v6
+      with:
+        version: 0.12.22
+        python-version: "3.13"
+
+    - name: Run Python unit tests
+      env:
+        WORKLOADS: ${{ inputs.workloads }}
+        WORKFLOW_CONFIGS: ${{ inputs.workflow-configs }}
+      run: |
+        set -euo pipefail
+
+        marker=$(jq -r '.[] | select(.language == "python") | .marker' <<< "$WORKFLOW_CONFIGS")
+        if [ -z "$marker" ] || [ "$marker" = "null" ]; then
+          echo "::error::No marker configured for the python unit-test job"
+          exit 1
+        fi
+
+        IFS=',' read -ra workloads <<< "$WORKLOADS"
+        matched=false
+        for workload in "${workloads[@]}"; do
+          if [ ! -f "workload/$workload/$marker" ]; then
+            continue
+          fi
+          matched=true
+          echo "Testing workload/$workload"
+          (cd "workload/$workload" && uv run --locked --group dev pytest)
+        done
+
+        if [ "$matched" = false ]; then
+          echo "No Python workloads matched marker: $marker"
+        fi

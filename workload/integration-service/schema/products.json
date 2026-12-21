@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Product",
+  "description": "Schema representing a single product record.",
+  "type": "object",
+  "properties": {
+    "product_id": {
+      "type": "string",
+      "description": "Unique identifier for the product.",
+      "maxLength": 20,
+      "examples": ["PROD-1001"]
+    },
+    "sku": {
+      "type": "string",
+      "description": "Stock Keeping Unit identifier.",
+      "maxLength": 50,
+      "examples": ["ELC-WH-001"]
+    },
+    "name": {
+      "type": "string",
+      "description": "Display name of the product.",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "description": {
+      "type": ["string", "null"],
+      "description": "Detailed description of the product."
+    },
+    "category": {
+      "type": "string",
+      "description": "Primary product category.",
+      "maxLength": 100
+    },
+    "brand": {
+      "type": ["string", "null"],
+      "description": "Manufacturer or brand name.",
+      "maxLength": 100
+    },
+    "price": {
+      "type": "number",
+      "description": "Unit price of the product.",
+      "minimum": 0
+    },
+    "currency": {
+      "type": "string",
+      "description": "ISO 4217 3-letter currency code.",
+      "pattern": "^[A-Z]{3}$",
+      "default": "USD"
+    },
+    "stock_quantity": {
+      "type": "integer",
+      "description": "Available inventory count.",
+      "minimum": 0,
+      "default": 0
+    },
+    "weight_kg": {
+      "type": ["number", "null"],
+      "description": "Weight of the product in kilograms.",
+      "minimum": 0
+    },
+    "is_active": {
+      "type": "boolean",
+      "description": "Whether the product is currently active for sale.",
+      "default": true
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when the product record was created."
+    }
+  },
+  "required": [
+    "product_id",
+    "sku",
+    "name",
+    "description",
+    "category",
+    "price",
+    "currency",
+    "stock_quantity",
+    "is_active",
+    "created_at"
+  ],
+  "additionalProperties": false
+}

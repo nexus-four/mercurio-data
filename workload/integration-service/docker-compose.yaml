@@ -1,0 +1,24 @@
+services:
+  integration-service:
+    image: ${SLUG}/integration-service:${VERSION}
+    container_name: ${SLUG}_integration_service_${ENV}
+    build:
+      context: .
+      args:
+        VERSION: ${VERSION}
+    environment:
+      QDRANT_URL: ${QDRANT_URL:-http://qdrant-router:6333}
+      QDRANT_API_KEY: ${QDRANT_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      OPENAI_EMBEDDING_MODEL: ${OPENAI_EMBEDDING_MODEL:-text-embedding-3-small}
+    ports:
+      - "${INTEGRATION_SERVICE_HTTP_PORT:-8001}:8000"
+    networks:
+      - backend
+    restart: unless-stopped
+
+networks:
+  backend:
+    external: true
+    name: ${SLUG}_${ENV}
