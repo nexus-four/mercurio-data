@@ -1,0 +1,9 @@
+extract:
+  type: google-sheets-public
+  spreadsheet_id: 1QPkRbz78l9DLyN8X7CMZWFlLckdxWqU_K7S_cwxBsVU
+  sheet_id: 915861154
+load:
+  type: postgres
+  record_schema_file: schema/geolocation.json
+  table_name: geolocation
+  table_schema: public

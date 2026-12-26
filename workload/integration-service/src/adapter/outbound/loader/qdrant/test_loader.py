@@ -3,15 +3,16 @@ from collections.abc import Iterator
 from typing import Any, Self
 
 import pytest
+from langchain_core.documents import Document
+from langchain_core.embeddings import Embeddings
+from langchain_core.vectorstores import VectorStore
+from qdrant_client import QdrantClient, models
+
 from adapter.outbound.loader.qdrant import loader as qdrant_loader
 from adapter.outbound.loader.qdrant.loader import (
     QdrantLoader,
     QdrantLoadParams,
 )
-from langchain_core.documents import Document
-from langchain_core.embeddings import Embeddings
-from langchain_core.vectorstores import VectorStore
-from qdrant_client import QdrantClient, models
 
 
 class FakeVectorStore(VectorStore):
@@ -79,6 +80,7 @@ def create_loader(
     embedding_model: Embeddings | None = None,
     page_content_field: str = "text",
     metadata_fields: list[str] | None = None,
+    skip_empty_page_content: bool = False,
 ) -> tuple[QdrantLoader, dict[str, object]]:
     vector_store_args: dict[str, object] = {}
     selected_embedding_model = (
@@ -99,6 +101,7 @@ def create_loader(
         selected_embedding_model,
         page_content_field=page_content_field,
         metadata_fields=metadata_fields,
+        skip_empty_page_content=skip_empty_page_content,
     )
     return loader, vector_store_args
 
@@ -171,6 +174,40 @@ def test_loads_records_with_selected_metadata(
         ),
         Document(page_content="Second item", metadata={"id": "item-2"}),
     ]
+
+
+def test_skips_records_with_empty_page_content_when_enabled(
+    monkeypatch: pytest.MonkeyPatch,
+    qdrant_client: QdrantClient,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level("INFO")
+    vector_store = FakeVectorStore()
+    loader, _ = create_loader(
+        monkeypatch,
+        qdrant_client,
+        vector_store,
+        page_content_field="review_comment_message",
+        skip_empty_page_content=True,
+    )
+    loader.open()
+
+    loader.load(
+        QdrantLoadParams(collection_name="test-collection"),
+        [
+            {"review_id": "review-1", "review_comment_message": None},
+            {"review_id": "review-2", "review_comment_message": "  "},
+            {"review_id": "review-3", "review_comment_message": "Good product"},
+        ],
+    )
+
+    assert vector_store.added_documents == [
+        Document(
+            page_content="Good product",
+            metadata={"review_id": "review-3"},
+        )
+    ]
+    assert "Skipped 2 record(s)" in caplog.text
 
 
 def test_defaults_metadata_to_all_fields_except_text(

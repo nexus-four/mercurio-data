@@ -176,6 +176,25 @@ applies the schema transformer followed by LangChain's recursive character
 splitter, preserving metadata on each text chunk. Chunk size (1000) and overlap
 (200) are set in code by `ChunkTransformer`, not in params files.
 
+PostgreSQL ingestion params for the example Olist sheets are provided in
+`params/google-sheets-public-customers-to-postgres.yaml`,
+`params/google-sheets-public-geolocation-to-postgres.yaml`,
+`params/google-sheets-public-order-reviews-to-postgres.yaml`, and
+`params/google-sheets-public-sellers-to-postgres.yaml`.
+Run any of them by passing its path to `--params-file`, for example:
+
+```bash
+uv run mercurio batch ingest \
+  --params-file params/google-sheets-public-customers-to-postgres.yaml \
+  --env-file .env
+```
+
+For Qdrant, `params/google-sheets-public-order-reviews-to-qdrant.yaml`
+indexes review comments and keeps the review fields as metadata. It enables
+`skip_empty_page_content` to skip reviews with blank or null comments; skipped
+record counts are logged. The `order_reviews` Qdrant collection must exist
+before running this ingestion.
+
 Pass the environment file separately if needed. If omitted, the CLI uses
 environment variables already provided by the container or server. When an env
 file is provided, existing process environment variables take precedence.

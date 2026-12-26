@@ -98,6 +98,7 @@ def test_cli_uses_env_file_or_existing_environment(
         "  collection_name: documents\n"
         "  record_schema_file: schema/products.json\n"
         "  page_content_field: content\n"
+        "  skip_empty_page_content: true\n"
     )
     env_file = tmp_path / ".env"
     env_file.write_text("CLI_TEST_SETTING=loaded\n")
@@ -139,11 +140,13 @@ def test_cli_uses_env_file_or_existing_environment(
         *,
         page_content_field: str,
         metadata_fields: list[str] | None,
+        skip_empty_page_content: bool,
     ) -> FakeLoader:
         assert selected_client is client
         assert embedding_model is embeddings
         assert page_content_field == "content"
         assert metadata_fields is None
+        assert skip_empty_page_content is True
         return loader
 
     monkeypatch.setattr(cli, "QdrantLoader", make_loader)

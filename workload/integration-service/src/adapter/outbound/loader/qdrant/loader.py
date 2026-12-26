@@ -1,3 +1,4 @@
+import logging
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from functools import partial
@@ -10,6 +11,8 @@ from qdrant_client import QdrantClient
 
 from application.port.outbound.loader import LoaderPort
 from shared.util.transformer import ChunkTransformer, SchemaTransformer
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -28,9 +31,12 @@ class QdrantLoader(
         *,
         page_content_field: str = "text",
         metadata_fields: Sequence[str] | None = None,
+        skip_empty_page_content: bool = False,
     ) -> None:
         if not page_content_field.strip():
             raise ValueError("page_content_field must not be empty")
+        if not isinstance(skip_empty_page_content, bool):
+            raise TypeError("skip_empty_page_content must be a boolean")
 
         selected_metadata_fields = (
             tuple(metadata_fields) if metadata_fields is not None else None
@@ -47,6 +53,7 @@ class QdrantLoader(
         self._embedding_model = embedding_model
         self._page_content_field = page_content_field
         self._metadata_fields = selected_metadata_fields
+        self._skip_empty_page_content = skip_empty_page_content
         self._is_open = False
         self._schema_transformer = SchemaTransformer()
 
@@ -75,10 +82,24 @@ class QdrantLoader(
                 self._schema_transformer,
                 schema_file=params.record_schema_file,
             ),
-            ChunkTransformer(
-                page_content_field=self._page_content_field,
-            ),
         )
+        if self._skip_empty_page_content:
+            records_with_content = [
+                record
+                for record in transformed_records
+                if self._has_page_content(record)
+            ]
+            skipped_count = len(transformed_records) - len(records_with_content)
+            if skipped_count:
+                logger.info(
+                    "Skipped %d record(s) with empty '%s' page content",
+                    skipped_count,
+                    self._page_content_field,
+                )
+            transformed_records = records_with_content
+        transformed_records = ChunkTransformer(
+            page_content_field=self._page_content_field,
+        )(transformed_records)
 
         documents: list[Document] = []
         for record_number, record in enumerate(transformed_records, start=1):
@@ -122,7 +143,17 @@ class QdrantLoader(
             embedding=self._embedding_model,
             validate_collection_config=False,
         )
-        vector_store.add_documents(documents)
+        if documents:
+            vector_store.add_documents(documents)
+
+    def _has_page_content(self, record: Mapping[str, object]) -> bool:
+        page_content = record.get(self._page_content_field)
+        if page_content is None or page_content == "":
+            return False
+        return not (
+            isinstance(page_content, str)
+            and not page_content.strip()
+        )
 
     def close(self) -> None:
         self._is_open = False
