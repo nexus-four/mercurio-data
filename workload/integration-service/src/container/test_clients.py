@@ -1,7 +1,7 @@
 from collections.abc import Iterator
 
 import pytest
-from infrastructure.clients import create_postgres_engine
+from container.clients import create_postgres_engine
 from sqlalchemy.engine import Engine
 
 

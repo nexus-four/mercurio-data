@@ -1,9 +1,9 @@
 from collections.abc import Iterator
 
-from adapter.outbound.postgres.loader import PostgresLoader
-from adapter.outbound.qdrant.loader import QdrantLoader
+from adapter.outbound.loader.postgres.loader import PostgresLoader
+from adapter.outbound.loader.qdrant.loader import QdrantLoader
 from dishka import Provider, Scope, provide
-from infrastructure.clients import (
+from container.clients import (
     create_openai_embeddings,
     create_postgres_engine,
     create_qdrant_client,

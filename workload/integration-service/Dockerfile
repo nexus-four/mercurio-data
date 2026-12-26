@@ -17,4 +17,4 @@ LABEL org.opencontainers.image.version="${VERSION}"
 
 RUN uv sync --frozen --no-dev
 
-CMD ["uv", "run", "--frozen", "--no-dev", "integration-service-cli"]
+CMD ["uv", "run", "--frozen", "--no-dev", "mercurio"]

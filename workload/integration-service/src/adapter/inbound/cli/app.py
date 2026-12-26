@@ -9,20 +9,25 @@ from dotenv import load_dotenv
 from langchain_openai import OpenAIEmbeddings
 from qdrant_client import QdrantClient
 
-from adapter.outbound.google_sheets.extractor import (
+from adapter.outbound.extractor.google_sheets.extractor import (
     GoogleSheetsExtractor,
     GoogleSheetsRequest,
 )
-from adapter.outbound.postgres.loader import PostgresLoader, PostgresLoadParams
-from adapter.outbound.qdrant.loader import QdrantLoader, QdrantLoadParams
-from application.use_case.ingestion import Ingestion
-from infrastructure.providers import IntegrationProvider
+from adapter.outbound.loader.postgres.loader import PostgresLoader, PostgresLoadParams
+from adapter.outbound.loader.qdrant.loader import QdrantLoader, QdrantLoadParams
+from application.use_case.batch_ingestion import BatchIngestionUseCase
+from container.providers import IntegrationProvider
 
 
 def _create_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Extract records and load them using a params YAML file."
     )
+    _add_ingest_arguments(parser)
+    return parser
+
+
+def _add_ingest_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--params-file",
         type=Path,
@@ -38,6 +43,25 @@ def _create_parser() -> argparse.ArgumentParser:
         ),
     )
     parser.add_argument("--batch-size", type=int, default=100)
+
+
+def _create_command_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="mercurio",
+        description="Run Mercurio data workflows.",
+    )
+    commands = parser.add_subparsers(dest="command", required=True)
+    batch_parser = commands.add_parser("batch", help="Run a finite batch workflow.")
+    batch_commands = batch_parser.add_subparsers(
+        dest="batch_command",
+        required=True,
+    )
+    ingest_parser = batch_commands.add_parser(
+        "ingest",
+        help="Extract records and load them using a params YAML file.",
+    )
+    _add_ingest_arguments(ingest_parser)
+    ingest_parser.set_defaults(_command_parser=ingest_parser)
     return parser
 
 
@@ -91,13 +115,10 @@ def _read_params(
     return extractor_name, extractor_params, loader_name, loader_params
 
 
-def main(argv: Sequence[str] | None = None) -> None:
-    logging.basicConfig(
-        level=logging.INFO,
-        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
-    )
-    parser = _create_parser()
-    args = parser.parse_args(argv)
+def _run_ingestion(
+    parser: argparse.ArgumentParser,
+    args: argparse.Namespace,
+) -> None:
     if args.batch_size <= 0:
         parser.error("--batch-size must be greater than zero")
 
@@ -236,7 +257,7 @@ def main(argv: Sequence[str] | None = None) -> None:
             case _:
                 parser.error(f"unknown loader: {loader_name}")
 
-        ingestion = Ingestion(
+        ingestion = BatchIngestionUseCase(
             extractor,
             source_params,
             loader,
@@ -249,4 +270,13 @@ def main(argv: Sequence[str] | None = None) -> None:
         finally:
             ingestion.cleanup()
 
+
+def main(argv: Sequence[str] | None = None) -> None:
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
+    parser = _create_command_parser()
+    args = parser.parse_args(argv)
+    _run_ingestion(args._command_parser, args)
 

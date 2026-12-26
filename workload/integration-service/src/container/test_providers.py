@@ -2,13 +2,13 @@ import asyncio
 from collections.abc import Iterator
 
 import pytest
-from adapter.outbound.qdrant.loader import (
+from adapter.outbound.loader.qdrant.loader import (
     QdrantLoader,
     QdrantLoadParams,
 )
 from dishka import Scope, make_async_container, provide
-from infrastructure.clients import create_openai_embeddings
-from infrastructure.providers import IntegrationProvider
+from container.clients import create_openai_embeddings
+from container.providers import IntegrationProvider
 from langchain_openai import OpenAIEmbeddings
 from qdrant_client import QdrantClient, models
 

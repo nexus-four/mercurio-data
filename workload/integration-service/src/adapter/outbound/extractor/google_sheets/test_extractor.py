@@ -1,8 +1,8 @@
 import inspect
 
 import pytest
-from adapter.outbound.google_sheets import extractor as extractor_module
-from adapter.outbound.google_sheets.extractor import (
+from adapter.outbound.extractor.google_sheets import extractor as extractor_module
+from adapter.outbound.extractor.google_sheets.extractor import (
     GoogleSheetsExtractor,
     GoogleSheetsRequest,
 )
