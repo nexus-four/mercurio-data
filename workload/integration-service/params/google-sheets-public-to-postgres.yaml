@@ -1,9 +1,54 @@
-extract:
-  type: google-sheets-public
-  spreadsheet_id: 1oT9IQigV2Q8clVFTwZNGJFO0AeM-DicL91htqmDtJJg
-  sheet_id: 333729797
-load:
-  type: postgres
-  record_schema_file: schema/products.json
-  table_name: products
-  table_schema: public
+orders:
+  extract:
+    type: google-sheets-public
+    spreadsheet_id: 1tw9sOHIqi8HMA9a8pAq-AcWCiSKeMYDAee_qFEA92o8
+    sheet_id: 1314076029
+  load:
+    type: postgres
+    record_schema_file: schema/orders.json
+    table_name: orders
+    table_schema: public
+
+order_items:
+  extract:
+    type: google-sheets-public
+    spreadsheet_id: 1WMWsRMUqm3P-XdIL6BJiFy5wl7NcA2SwqxbyXUxFKGQ
+    sheet_id: 477533522
+  load:
+    type: postgres
+    record_schema_file: schema/order_items.json
+    table_name: order_items
+    table_schema: public
+
+order_payments:
+  extract:
+    type: google-sheets-public
+    spreadsheet_id: 1Er3iGnIAunSDQs0jwHjDT4ZDJBl3fRJ7hqYZkOE-W0Q
+    sheet_id: 360466189
+  load:
+    type: postgres
+    record_schema_file: schema/order_payments.json
+    table_name: order_payments
+    table_schema: public
+
+products:
+  extract:
+    type: google-sheets-public
+    spreadsheet_id: 14hVOQTGSkyv5E9Iw9KSGHJ_o94awVmL2DLq_u7orL4w
+    sheet_id: 1913972406
+  load:
+    type: postgres
+    record_schema_file: schema/products.json
+    table_name: products
+    table_schema: public
+
+product_category_translation:
+  extract:
+    type: google-sheets-public
+    spreadsheet_id: 1PAr9qjIr1Krc3Tugw26m9FcuAFZZO8AoobkHmLXqdEA
+    sheet_id: 241380965
+  load:
+    type: postgres
+    record_schema_file: schema/product_category_translation.json
+    table_name: product_category_translation
+    table_schema: public

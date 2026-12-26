@@ -9,6 +9,9 @@ uv sync
 # 1. clean: CSV files in -> Parquet files out
 uv run mercurio-processing --raw "..\..\..\Olist Ecommerce" --out "..\..\..\processed"
 
+# 1b. (optional) export the cleaned tables to CSV for Google Sheets
+uv run mercurio-export --processed "..\..\..\processed" --out "..\..\..\export_csv"
+
 # 2a. load into sqlite (a single file, ships inside Docker)
 uv run mercurio-load sqlite --processed "..\..\..\processed" --db "..\..\..\olist.db"
 

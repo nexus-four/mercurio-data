@@ -1,85 +1,75 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Product",
-  "description": "Schema representing a single product record.",
+  "title": "OlistProduct",
+  "description": "Schema representing a single product record from Olist products.csv.",
   "type": "object",
   "properties": {
     "product_id": {
       "type": "string",
-      "description": "Unique identifier for the product.",
-      "maxLength": 20,
-      "examples": ["PROD-1001"]
+      "description": "Unique MD5-style identifier for the product.",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$",
+      "examples": ["1e9e8ef04dbcff4541ed26657ea517e5"]
     },
-    "sku": {
-      "type": "string",
-      "description": "Stock Keeping Unit identifier.",
-      "maxLength": 50,
-      "examples": ["ELC-WH-001"]
-    },
-    "name": {
-      "type": "string",
-      "description": "Display name of the product.",
-      "minLength": 1,
-      "maxLength": 255
-    },
-    "description": {
+    "product_category_name": {
       "type": ["string", "null"],
-      "description": "Detailed description of the product."
+      "description": "Original Portuguese product category name.",
+      "maxLength": 100,
+      "examples": ["perfumaria", "artes", "esporte_lazer"]
     },
-    "category": {
-      "type": "string",
-      "description": "Primary product category.",
-      "maxLength": 100
-    },
-    "brand": {
+    "product_category_name_english": {
       "type": ["string", "null"],
-      "description": "Manufacturer or brand name.",
-      "maxLength": 100
+      "description": "Translated English product category name from product_category_translation.",
+      "maxLength": 100,
+      "examples": ["perfumery", "art", "sports_leisure"]
     },
-    "price": {
-      "type": "number",
-      "description": "Unit price of the product.",
+    "product_name_lenght": {
+      "type": ["integer", "null"],
+      "description": "Character length of the product name (raw Olist spelling).",
       "minimum": 0
     },
-    "currency": {
-      "type": "string",
-      "description": "ISO 4217 3-letter currency code.",
-      "pattern": "^[A-Z]{3}$",
-      "default": "USD"
-    },
-    "stock_quantity": {
-      "type": "integer",
-      "description": "Available inventory count.",
-      "minimum": 0,
-      "default": 0
-    },
-    "weight_kg": {
-      "type": ["number", "null"],
-      "description": "Weight of the product in kilograms.",
+    "product_description_lenght": {
+      "type": ["integer", "null"],
+      "description": "Character length of the product description (raw Olist spelling).",
       "minimum": 0
     },
-    "is_active": {
-      "type": "boolean",
-      "description": "Whether the product is currently active for sale.",
-      "default": true
+    "product_photos_qty": {
+      "type": ["integer", "null"],
+      "description": "Number of published product photos.",
+      "minimum": 0
     },
-    "created_at": {
-      "type": "string",
-      "format": "date-time",
-      "description": "ISO 8601 timestamp when the product record was created."
+    "product_weight_g": {
+      "type": ["integer", "null"],
+      "description": "Product weight in grams.",
+      "minimum": 0
+    },
+    "product_length_cm": {
+      "type": ["integer", "null"],
+      "description": "Product package length in centimeters.",
+      "minimum": 0
+    },
+    "product_height_cm": {
+      "type": ["integer", "null"],
+      "description": "Product package height in centimeters.",
+      "minimum": 0
+    },
+    "product_width_cm": {
+      "type": ["integer", "null"],
+      "description": "Product package width in centimeters.",
+      "minimum": 0
     }
   },
   "required": [
     "product_id",
-    "sku",
-    "name",
-    "description",
-    "category",
-    "price",
-    "currency",
-    "stock_quantity",
-    "is_active",
-    "created_at"
+    "product_category_name",
+    "product_name_lenght",
+    "product_description_lenght",
+    "product_photos_qty",
+    "product_weight_g",
+    "product_length_cm",
+    "product_height_cm",
+    "product_width_cm"
   ],
   "additionalProperties": false
 }
