@@ -1,0 +1,14 @@
+extract:
+  type: google-sheets-public
+  spreadsheet_id: 1oT9IQigV2Q8clVFTwZNGJFO0AeM-DicL91htqmDtJJg
+  sheet_id: 333729797
+load:
+  type: qdrant
+  record_schema_file: schema/products.json
+  collection_name: products
+  page_content_field: description
+  metadata_fields:
+    - product_id
+    - name
+    - price
+    - category
