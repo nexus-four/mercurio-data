@@ -248,6 +248,45 @@ def test_public_extractor_reads_typed_rows_without_google_credentials(
     assert session.closed
 
 
+def test_public_extractor_uses_first_row_when_column_labels_are_blank(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    content = (
+        b"google.visualization.Query.setResponse("
+        b'{"status":"ok","table":{"cols":['
+        b'{"id":"A","label":"","type":"string"},'
+        b'{"id":"B","label":"","type":"string"}],'
+        b'"rows":[{"c":[{"v":"product_category_name"},'
+        b'{"v":"product_category_name_english"}]},'
+        b'{"c":[{"v":"beleza_saude"},{"v":"health_beauty"}]}]}});'
+    )
+    session = FakeAuthorizedSession(
+        FakeCredentials(),
+        [FakeResponse(content)],
+    )
+    monkeypatch.setattr(
+        extractor_module.requests,
+        "Session",
+        lambda: session,
+    )
+    extractor = GoogleSheetsExtractor(auth_mode="public")
+    extractor.open()
+
+    records = list(
+        extractor.extract(
+            GoogleSheetsRequest("public-sheet", sheet_id=42)
+        )
+    )
+
+    assert records == [
+        {
+            "product_category_name": "beleza_saude",
+            "product_category_name_english": "health_beauty",
+        }
+    ]
+    extractor.close()
+
+
 @pytest.mark.parametrize(
     ("spreadsheet_id", "range_name", "message"),
     [
