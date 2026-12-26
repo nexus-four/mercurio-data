@@ -1,0 +1,17 @@
+extract:
+  type: google-sheets-public
+  spreadsheet_id: 1GLgIgI3lXG_DdOQSxd7RCIRfE7JToqeub7U_rFvlURA
+  sheet_id: 1295637671
+load:
+  type: qdrant
+  record_schema_file: schema/order-reviews.json
+  collection_name: order_reviews
+  page_content_field: review_comment_message
+  metadata_fields:
+    - review_id
+    - order_id
+    - review_score
+    - review_comment_title
+    - review_creation_date
+    - review_answer_timestamp
+  skip_empty_page_content: true

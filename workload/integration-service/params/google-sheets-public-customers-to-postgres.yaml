@@ -1,0 +1,9 @@
+extract:
+  type: google-sheets-public
+  spreadsheet_id: 1IdDP35Ei2XaYtnhZ3e1_42jBprIjYKN435ldy7_j_JU
+  sheet_id: 1196186101
+load:
+  type: postgres
+  record_schema_file: schema/customers.json
+  table_name: customers
+  table_schema: public

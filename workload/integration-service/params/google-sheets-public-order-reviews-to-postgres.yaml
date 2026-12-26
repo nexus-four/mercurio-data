@@ -1,0 +1,9 @@
+extract:
+  type: google-sheets-public
+  spreadsheet_id: 1GLgIgI3lXG_DdOQSxd7RCIRfE7JToqeub7U_rFvlURA
+  sheet_id: 1295637671
+load:
+  type: postgres
+  record_schema_file: schema/order-reviews.json
+  table_name: order_reviews
+  table_schema: public

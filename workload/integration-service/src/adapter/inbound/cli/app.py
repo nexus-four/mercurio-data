@@ -217,11 +217,20 @@ def _run_ingestion(
                     parser.error(
                         "'load.record_schema_file' must be a non-empty string"
                     )
+                skip_empty_page_content = loader_params.get(
+                    "skip_empty_page_content",
+                    False,
+                )
+                if not isinstance(skip_empty_page_content, bool):
+                    parser.error(
+                        "'load.skip_empty_page_content' must be a boolean"
+                    )
                 loader = QdrantLoader(
                     container.get(QdrantClient),
                     container.get(OpenAIEmbeddings),
                     page_content_field=page_content_field,
                     metadata_fields=metadata_fields,
+                    skip_empty_page_content=skip_empty_page_content,
                 )
                 destination_params = QdrantLoadParams(
                     collection_name=collection_name,

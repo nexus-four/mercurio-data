@@ -1,0 +1,9 @@
+extract:
+  type: google-sheets-public
+  spreadsheet_id: 1jOhRoTR_7dmPx4W27ztbaKyz9KVrgo0GEL-eXzbyRog
+  sheet_id: 348290067
+load:
+  type: postgres
+  record_schema_file: schema/sellers.json
+  table_name: sellers
+  table_schema: public
