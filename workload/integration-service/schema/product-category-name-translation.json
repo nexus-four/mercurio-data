@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OlistProductCategoryTranslation",
+  "description": "Draft 2020-12 JSON Schema for product_category_translation (aligned with mercurio-processing).",
+  "type": "object",
+  "properties": {
+    "product_category_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "product_category_name_english": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    }
+  },
+  "required": [
+    "product_category_name",
+    "product_category_name_english"
+  ],
+  "additionalProperties": false
+}
