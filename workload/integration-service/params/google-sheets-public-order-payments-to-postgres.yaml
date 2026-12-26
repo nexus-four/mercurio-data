@@ -1,9 +1,9 @@
 extract:
-  type: google-sheets-public
-  spreadsheet_id: 1Er3iGnIAunSDQs0jwHjDT4ZDJBl3fRJ7hqYZkOE-W0Q
-  sheet_id: 360466189
+type: google-sheets-public
+spreadsheet_id: 1Er3iGnIAunSDQs0jwHjDT4ZDJBl3fRJ7hqYZkOE-W0Q
+sheet_id: 360466189
 load:
-  type: postgres
-  record_schema_file: schema/order_payments.json
-  table_name: order_payments
-  table_schema: public
+type: postgres
+record_schema_file: schema/order-payments.json
+table_name: order_payments
+table_schema: public
