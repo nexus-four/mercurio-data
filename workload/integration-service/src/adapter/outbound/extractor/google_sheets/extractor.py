@@ -261,11 +261,14 @@ class GoogleSheetsExtractor(
             if not isinstance(column, dict):
                 raise TypeError("Google Sheets public column must be an object")
             label = column.get("label")
-            if not isinstance(label, str) or not label.strip():
+            if not isinstance(label, str):
                 raise ValueError("Google Sheet headers must be non-empty strings")
             headers.append(label.strip())
 
-        values: list[list[object]] = [headers]
+        if any(headers) and not all(headers):
+            raise ValueError("Google Sheet headers must be non-empty strings")
+
+        values: list[list[object]] = [headers] if any(headers) else []
         for row_number, row in enumerate(rows, start=1):
             if not isinstance(row, dict):
                 raise TypeError(
