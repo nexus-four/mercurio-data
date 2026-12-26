@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OlistOrderPayments",
+  "description": "Draft 2020-12 JSON Schema for order_payments (aligned with mercurio-processing).",
+  "type": "object",
+  "properties": {
+    "order_id": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "payment_sequential": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "payment_type": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32
+    },
+    "payment_installments": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "payment_value": {
+      "type": "number",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "order_id",
+    "payment_sequential",
+    "payment_type",
+    "payment_installments",
+    "payment_value"
+  ],
+  "additionalProperties": false
+}
