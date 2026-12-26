@@ -1,47 +1,89 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "OlistCustomers",
-  "description": "Draft 2020-12 JSON Schema for Olist customers",
+  "title": "OlistProducts",
+  "description": "Draft 2020-12 JSON Schema for products (aligned with mercurio-processing).",
   "type": "object",
-  "additionalProperties": true,
-  "required": [
-    "customer_id",
-    "customer_unique_id"
-  ],
   "properties": {
-    "customer_id": {
+    "product_id": {
       "type": "string",
       "minLength": 32,
       "maxLength": 32,
       "pattern": "^[0-9a-f]{32}$"
     },
-    "customer_unique_id": {
-      "type": "string",
-      "minLength": 32,
-      "maxLength": 32,
-      "pattern": "^[0-9a-f]{32}$"
-    },
-    "customer_zip_code_prefix": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "maxLength": 10
-    },
-    "customer_city": {
+    "product_category_name": {
       "type": [
         "string",
         "null"
       ],
       "maxLength": 100
     },
-    "customer_state": {
+    "product_name_lenght": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "product_description_lenght": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "product_photos_qty": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "product_weight_g": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "product_length_cm": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "product_height_cm": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "product_width_cm": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "product_category_name_english": {
       "type": [
         "string",
         "null"
       ],
-      "minLength": 2,
-      "maxLength": 2
+      "maxLength": 100
     }
-  }
+  },
+  "required": [
+    "product_id",
+    "product_category_name",
+    "product_name_lenght",
+    "product_description_lenght",
+    "product_photos_qty",
+    "product_weight_g",
+    "product_length_cm",
+    "product_height_cm",
+    "product_width_cm"
+  ],
+  "additionalProperties": false
 }
