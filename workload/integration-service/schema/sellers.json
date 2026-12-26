@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sellers",
+  "type": "object",
+  "required": [
+    "seller_id",
+    "seller_zip_code_prefix",
+    "seller_city",
+    "seller_state"
+  ],
+  "properties": {
+    "seller_id": {
+      "type": "string",
+      "maxLength": 32
+    },
+    "seller_zip_code_prefix": {
+      "oneOf": [
+        {
+          "type": "string",
+          "maxLength": 5
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99999
+        }
+      ]
+    },
+    "seller_city": {
+      "type": "string"
+    },
+    "seller_state": {
+      "type": "string",
+      "maxLength": 2
+    }
+  },
+  "additionalProperties": false
+}

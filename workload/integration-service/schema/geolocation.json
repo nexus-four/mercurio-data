@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Geolocation",
+  "type": "object",
+  "required": [
+    "geolocation_zip_code_prefix",
+    "geolocation_lat",
+    "geolocation_lng",
+    "geolocation_city",
+    "geolocation_state"
+  ],
+  "properties": {
+    "geolocation_zip_code_prefix": {
+      "oneOf": [
+        {
+          "type": "string",
+          "maxLength": 5
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99999
+        }
+      ]
+    },
+    "geolocation_lat": {
+      "type": "number"
+    },
+    "geolocation_lng": {
+      "type": "number"
+    },
+    "geolocation_city": {
+      "type": "string"
+    },
+    "geolocation_state": {
+      "type": "string",
+      "maxLength": 2
+    }
+  },
+  "additionalProperties": false
+}

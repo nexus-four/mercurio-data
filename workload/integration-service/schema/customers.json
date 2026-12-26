@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Customers",
+  "type": "object",
+  "required": [
+    "customer_id",
+    "customer_unique_id",
+    "customer_zip_code_prefix",
+    "customer_city",
+    "customer_state"
+  ],
+  "properties": {
+    "customer_id": {
+      "type": "string",
+      "maxLength": 32
+    },
+    "customer_unique_id": {
+      "type": "string",
+      "maxLength": 32
+    },
+    "customer_zip_code_prefix": {
+      "oneOf": [
+        {
+          "type": "string",
+          "maxLength": 5
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99999
+        }
+      ]
+    },
+    "customer_city": {
+      "type": "string"
+    },
+    "customer_state": {
+      "type": "string",
+      "maxLength": 2
+    }
+  },
+  "additionalProperties": false
+}
