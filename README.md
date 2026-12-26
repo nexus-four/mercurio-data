@@ -1,125 +1,115 @@
-# 🧱 Project Template
+# Mercurio Data
 
-[![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)](https://github.com/rodericusifo/api-template/actions)
-[![Docker](https://img.shields.io/badge/docker-ready-blue)](https://www.docker.com/)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+Mercurio Data is a data-ingestion repository. Its current workload, the
+Python-based `integration-service`, imports Olist e-commerce data from Google
+Sheets into PostgreSQL or Qdrant.
 
-A practical starting point for projects that need a consistent repository
-layout, repeatable local setup, and automated delivery.
+The repository includes PostgreSQL and Qdrant for local development, JSON
+Schemas and a PostgreSQL DDL for the Olist tables, and CLI parameter files for
+the available ingestion jobs. The current data model is documented in the
+[Olist ERD](docs/olist_erd.drawio).
 
-The repository provides the surrounding structure rather than prescribing what
-the project must build. The checked-in workloads and Docker Compose files form
-one working example; they can be replaced without changing the repository's
-core conventions.
+## Data flow
 
-## 🧰 What This Provides
+```text
+Public or private Google Sheets
+             |
+             v
+      Mercurio CLI
+        /       \
+       v         v
+ PostgreSQL    Qdrant
+```
 
-- A predictable place for workloads, supporting resources, and maintenance
-  scripts
-- Make-based entry points for local setup and lifecycle commands
-- Environment-file bootstrapping from checked-in examples
-- Optional Docker Compose orchestration for local dependencies
-- Git hooks and GitHub Actions for validation, versioning, and releases
+The service validates records against JSON Schema before loading them.
+PostgreSQL tables and Qdrant collections must already exist; ingestion does
+not create either destination automatically.
 
-## 📚 Guides
-
-Read the guide closest to the change you are making:
-
-- [Workloads](workload/README.md)
-- [Infrastructure](infrastructure/README.md)
-- [Repository scripts](script/README.md)
-- [GitHub Actions](.github/workflows/README.md)
-
-## 🗂️ Repository Layout
+## Repository layout
 
 ```text
 .
-├── workload/              Buildable or runnable project units
-├── infrastructure/        Optional local dependencies
-├── script/                Setup scripts and Git hooks
-├── .github/workflows/     Validation and delivery automation
-├── Makefile               Repository-level commands
-└── stack.mk               Default workload and dependency selections
+├── docs/                 Olist data-model diagram
+├── infrastructure/       Local PostgreSQL, Qdrant, and optional dependencies
+├── script/               Environment setup and Git hooks
+├── workload/
+│   └── integration-service/  Google Sheets ingestion CLI
+├── .github/workflows/    Validation and release automation
+├── stack.mk              Local infrastructure/workload selections
+└── Makefile              Repository lifecycle commands
 ```
 
-The included workload and infrastructure directories are an executable
-example. The repository-level conventions are the reusable part of the
-template.
+See the [workload guide](workload/README.md), the
+[integration-service guide](workload/integration-service/README.md), and the
+[infrastructure guide](infrastructure/README.md) for details.
 
-## 🚀 Getting Started
+## Local setup
 
-The commands below operate the repository's included example. Adapt
-`stack.mk`, the workload directories, and the infrastructure definitions when
-using the template for another project.
+Requirements: Docker with Compose, `make`, Python 3.13, and `uv`.
 
-### ✅ Requirements
-
-- [Docker](https://docs.docker.com/get-docker/) and Docker Compose
-- `make`
-- Tools required by the workloads you keep or add
-
-### ⚙️ Setup
-
-1. Review the selections in [stack.mk](stack.mk).
-2. Generate local configuration files:
+1. Generate the local infrastructure environment files:
 
    ```bash
    make setup-env ENV=dev
    ```
 
-3. Fill in the generated values. Do not commit credentials or generated
-   environment files.
-4. Install the repository hooks:
+   Review and configure the generated files before starting services.
 
-   ```bash
-   make setup-hooks
-   ```
-
-5. Start and stop the included example:
+2. Start the selected local dependencies:
 
    ```bash
    make start ENV=dev
-   make stop ENV=dev
    ```
 
-Some included components require additional tools or credentials. Their
-individual guides document those requirements.
+   The current [stack selections](stack.mk) start PostgreSQL and Qdrant. The
+   `WORKLOAD` selection is empty, so `make start` does not launch the
+   integration service; run ingestion through its CLI as shown below.
 
-### 🧭 Common Commands
+3. Apply the Olist DDL to the PostgreSQL primary before loading data. The
+   migration is at
+   [olist_ddl.sql](workload/integration-service/migration/olist_ddl.sql);
+   table creation is not part of `make start`.
 
-| Command | Purpose |
-| --- | --- |
-| `make setup-env ENV=dev` | Create local environment files from examples |
-| `make setup-hooks` | Install repository Git hooks |
-| `make start ENV=dev` | Create the network and start dependencies and workloads |
-| `make stop ENV=dev` | Stop Compose projects while preserving volumes |
-| `make -n start ENV=dev` | Preview the commands without executing them |
+4. Configure the service's PostgreSQL connection and run an ingestion job:
 
-`ENV` is required by lifecycle commands. Use a separate value for each local
-environment when you need isolated networks, Compose configuration, and
-volumes.
+   ```bash
+   cp workload/integration-service/env/google-sheets-public-to-postgres.env.example \
+     workload/integration-service/env/google-sheets-public-to-postgres.env
+   # Set POSTGRES_DATABASE_SQL_URL in the copied file.
 
-## 🧩 Adapting the Template
+   cd workload/integration-service
+   uv sync --group dev
+   uv run mercurio batch ingest \
+     --params-file params/google-sheets-public-customers-to-postgres.yaml \
+     --env-file env/google-sheets-public-to-postgres.env
+   ```
 
-Keep the repository-level Make targets if they fit your workflow, then replace
-the example workload and dependency definitions with the ones your project
-needs. Update the hook and workflow assumptions when your component layout,
-versioning policy, build system, or release process differs from the example.
+   The Olist sheets are public and do not require Google credentials. Private
+   Sheets can use Application Default Credentials instead.
 
-At minimum, review these files when creating a new project from the template:
+The PostgreSQL loader inserts rows into existing tables; it does not upsert or
+truncate. Avoid rerunning an ingestion against populated tables unless
+duplicates are handled intentionally. `make stop ENV=dev` stops services but
+preserves their Docker volumes.
 
-1. `stack.mk` for the units and dependencies to start.
-2. `workload/Makefile` for build, generation, and container assumptions.
-3. `infrastructure/*/Makefile` for supported dependency values and volumes.
-4. `script/hooks/*` for commit and versioning rules.
-5. `.github/workflows/*.yml` for branches, paths, registries, and secrets.
+## Validation
 
-Remove example-only tooling when it is not relevant. Keeping unused services,
-credentials, or publishing workflows enabled creates unnecessary maintenance
-and security risk.
+From `workload/integration-service`:
 
-## 🤝 Contributing
+```bash
+uv run pytest
+uv run ruff check src
+uv run mercurio --help
+```
 
-Use a feature branch, keep changes focused, run the relevant checks, and
-follow the repository's commit and release conventions. See [NOTICE](NOTICE)
-and the [MIT License](LICENSE).
+## Other repository guides
+
+- [Infrastructure](infrastructure/README.md)
+- [Repository scripts](script/README.md)
+- [GitHub Actions](.github/workflows/README.md)
+
+## Contributing
+
+Keep ingestion configurations, schemas, and database definitions aligned.
+Run the relevant tests and linters before submitting changes. Do not commit
+credentials or generated environment files.
