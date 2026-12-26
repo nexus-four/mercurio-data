@@ -1,111 +1,88 @@
 # 🧩 Workloads
 
-This directory is the template's home for buildable or runnable project
-units. A unit might be a command-line tool, worker, library, plugin,
-or another independently developed part of a project.
+`workload/` currently contains one application workload:
+[integration-service](integration-service/README.md). It is a Python 3.13
+CLI for ingesting Olist records from Google Sheets into PostgreSQL or Qdrant.
 
-The included repository example currently contains:
+The root `stack.mk` currently leaves `WORKLOAD` empty. Therefore,
+`make start ENV=dev` starts the selected infrastructure but does not run the
+integration service. Run ingestion explicitly with the `mercurio` CLI.
 
-- `api-gateway`
-- `auth-service`
-- `author-service`
-- `book-service`
-- `category-service`
+## 📦 Integration Service
 
-Those names and their implementation are sample content. When adopting the
-template, replace them with the units that make sense for the project rather
-than treating this directory as a prescribed architecture.
+The service uses `uv` and follows ports-and-adapters boundaries. Its batch
+pipeline:
 
-## 📦 Included Example
+1. Extracts rows from public Google Sheets or authenticated Google Sheets API.
+2. Validates records and applies declared defaults using JSON Schema Draft
+   2020-12.
+3. Loads rows into an existing PostgreSQL table or text documents into an
+   existing Qdrant collection.
 
-Each example unit has its own build metadata, container definition, version,
-changelog, environment examples, and Go module. The shared
-[workload Makefile](Makefile) can:
+The service does not create destination tables or collections. For PostgreSQL,
+apply the Olist definitions in
+[migration/olist_ddl.sql](integration-service/migration/olist_ddl.sql) first.
+For Qdrant, create the collection with vector dimensions compatible with the
+configured embedding model.
 
-- generate certificates for the example units;
-- generate their protobuf clients; and
-- build, start, or stop their Compose projects.
+### 🗄️ PostgreSQL Parameter Files
 
-These targets are implementation details of the included example. A project
-using another language or build system should replace them with equivalent
-targets, not add language-specific workarounds around them.
+The public Olist Sheets have PostgreSQL parameter files and corresponding
+schemas in `integration-service/params/` and `integration-service/schema/`.
+Run them in dependency order:
 
-### 📄 Unit Files
+1. `google-sheets-public-customers-to-postgres.yaml`
+2. `google-sheets-public-sellers-to-postgres.yaml`
+3. `google-sheets-public-product-category-name-translation-to-postgres.yaml`
+4. `google-sheets-public-products-to-postgres.yaml`
+5. `google-sheets-public-orders-to-postgres.yaml`
+6. `google-sheets-public-order-items-to-postgres.yaml`
+7. `google-sheets-public-order-payments-to-postgres.yaml`
+8. `google-sheets-public-order-reviews-to-postgres.yaml`
+9. `google-sheets-public-geolocation-to-postgres.yaml`
 
-The current example generally expects each unit to provide:
-
-| File or directory | Role |
-| --- | --- |
-| `Dockerfile` | Container build instructions |
-| `docker-compose.yaml` | Local runtime definition |
-| `Makefile` | Unit-specific generation or build targets |
-| `VERSION` | Semantic version consumed by release automation |
-| `CHANGELOG.md` | Version history maintained by automation |
-| `env/.env.example` | Configuration template |
-| `go.mod` and `go.sum` | Go module metadata for the example |
-
-Not every project needs every file. Keep only the files required by the
-selected language, build system, and packaging model.
-
-## ▶️ Lifecycle
-
-From the repository root:
+The order satisfies the foreign-key dependencies in the DDL. For example,
+from `workload/integration-service`:
 
 ```bash
-make setup-env ENV=dev
-make start ENV=dev
-make stop ENV=dev
+uv run mercurio batch ingest \
+  --params-file params/google-sheets-public-customers-to-postgres.yaml \
+  --env-file env/google-sheets-public-to-postgres.env \
+  --batch-size 5000
 ```
 
-The root Makefile starts infrastructure before this directory's units. The
-units selected by `WORKLOAD` in [stack.mk](../stack.mk) are processed in
-the listed order.
+Set `POSTGRES_DATABASE_SQL_URL` in the environment file to connect to the
+PostgreSQL primary. When using the repository's local Docker stack from the
+host, PostgreSQL is published on `localhost:5433`.
 
-To work on one unit, use its local Makefile. For example, the included
-protobuf-based unit exposes:
+The loader inserts into existing tables and does not upsert or clear rows.
+These jobs are not idempotent; rerunning them against populated tables can
+violate primary-key constraints.
+
+### 🔎 Qdrant
+
+`google-sheets-public-order-reviews-to-qdrant.yaml` indexes non-empty review
+comments and stores review fields as metadata. Blank or null comments are
+skipped and logged. The `order_reviews` collection must exist before the job
+runs. Configure `QDRANT_URL`, `OPENAI_API_KEY`, and, if needed,
+`OPENAI_BASE_URL` and `OPENAI_EMBEDDING_MODEL` in
+`env/google-sheets-public-to-qdrant.env`.
+
+For a host process, the local Qdrant router URL is `http://localhost:6339`.
+Containers attached to the repository network should use
+`http://qdrant-router:6333`.
+
+## 🧪 Local Development
+
+From `workload/integration-service`:
 
 ```bash
-make -C workload/auth-service gen-proto
+uv sync --group dev
+uv run pytest
+uv run ruff check src
+uv run mercurio --help
+uv run mercurio batch ingest --help
 ```
 
-The shared lifecycle passes these values into each Compose invocation:
-
-- `WORKLOAD` - the selected unit name
-- `ENV` - the environment file suffix
-- `SLUG` - the project prefix used for names and networks
-- `VERSION` - the value read from the unit's `VERSION` file
-
-The included example generates certificates and protobuf clients before
-building containers. A different project can replace those prerequisites with
-compilation, packaging, code generation, migrations, or no pre-step at all.
-
-The example requires `protoc`, `protoc-gen-go`, and `protoc-gen-go-grpc` for
-protobuf generation. Install the Go plugins with:
-
-```bash
-go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
-go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
-```
-
-The workload Makefiles automatically include the Go binary directory reported
-by `go env GOPATH` when locating these plugins. If `protoc` itself is missing,
-install it with the package manager for your operating system.
-
-## ➕ Adding or Replacing a Unit
-
-1. Create a directory with the build and runtime files required by the unit.
-2. Add its name to the appropriate selection in `stack.mk`.
-3. Add an environment example if it needs configuration.
-4. Add version and changelog files if it participates in the release
-   automation.
-5. Update the shared Makefile only when the unit needs shared lifecycle work.
-6. Add or update workflow path filters if the unit is built or released by CI.
-
-Before committing a new unit, verify that its local Makefile works from both
-the unit directory and the repository root. Confirm that its environment
-file, version file, container context, and network aliases agree with the
-corresponding Compose definition.
-
-Keep generated files and local credentials out of commits. The repository
-hooks and workflows currently assume one independently versioned unit per
-change; adjust those rules if that does not match the project.
+See the [integration-service guide](integration-service/README.md) for
+extractor, loader, schema, and CLI details.

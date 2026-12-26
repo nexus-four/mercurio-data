@@ -41,6 +41,7 @@ configured target branch. It checks the example's workload conventions,
 including:
 
 - changed workloads are represented in `WORKLOAD` in `stack.mk`;
+- source branches containing `develop-v` are rejected for PRs to `prod-v1`;
 - workload changes are accompanied by the expected `VERSION` updates;
 - version values follow semantic versioning and allowed increment rules;
 - required `CHANGELOG.md`, `VERSION`, and container files are present; and
