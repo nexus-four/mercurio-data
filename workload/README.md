@@ -1,4 +1,4 @@
-# Workloads
+# 🧩 Workloads
 
 `workload/` currently contains one application workload:
 [integration-service](integration-service/README.md). It is a Python 3.13
@@ -8,7 +8,7 @@ The root `stack.mk` currently leaves `WORKLOAD` empty. Therefore,
 `make start ENV=dev` starts the selected infrastructure but does not run the
 integration service. Run ingestion explicitly with the `mercurio` CLI.
 
-## Integration service
+## 📦 Integration Service
 
 The service uses `uv` and follows ports-and-adapters boundaries. Its batch
 pipeline:
@@ -25,7 +25,7 @@ apply the Olist definitions in
 For Qdrant, create the collection with vector dimensions compatible with the
 configured embedding model.
 
-### PostgreSQL parameter files
+### 🗄️ PostgreSQL Parameter Files
 
 The public Olist Sheets have PostgreSQL parameter files and corresponding
 schemas in `integration-service/params/` and `integration-service/schema/`.
@@ -59,7 +59,7 @@ The loader inserts into existing tables and does not upsert or clear rows.
 These jobs are not idempotent; rerunning them against populated tables can
 violate primary-key constraints.
 
-### Qdrant
+### 🔎 Qdrant
 
 `google-sheets-public-order-reviews-to-qdrant.yaml` indexes non-empty review
 comments and stores review fields as metadata. Blank or null comments are
@@ -72,7 +72,7 @@ For a host process, the local Qdrant router URL is `http://localhost:6339`.
 Containers attached to the repository network should use
 `http://qdrant-router:6333`.
 
-## Local development
+## 🧪 Local Development
 
 From `workload/integration-service`:
 

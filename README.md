@@ -1,4 +1,4 @@
-# Mercurio Data
+# 🧱 Mercurio Data
 
 Mercurio Data is a data-ingestion repository. Its current workload, the
 Python-based `integration-service`, imports Olist e-commerce data from Google
@@ -9,7 +9,7 @@ Schemas and a PostgreSQL DDL for the Olist tables, and CLI parameter files for
 the available ingestion jobs. The current data model is documented in the
 [Olist ERD](docs/olist_erd.drawio).
 
-## Data flow
+## 🔄 Data Flow
 
 ```text
 Public or private Google Sheets
@@ -25,7 +25,7 @@ The service validates records against JSON Schema before loading them.
 PostgreSQL tables and Qdrant collections must already exist; ingestion does
 not create either destination automatically.
 
-## Repository layout
+## 🗂️ Repository Layout
 
 ```text
 .
@@ -43,7 +43,7 @@ See the [workload guide](workload/README.md), the
 [integration-service guide](workload/integration-service/README.md), and the
 [infrastructure guide](infrastructure/README.md) for details.
 
-## Local setup
+## 🚀 Local Setup
 
 Requirements: Docker with Compose, `make`, Python 3.13, and `uv`.
 
@@ -92,7 +92,7 @@ truncate. Avoid rerunning an ingestion against populated tables unless
 duplicates are handled intentionally. `make stop ENV=dev` stops services but
 preserves their Docker volumes.
 
-## Validation
+## 🧪 Validation
 
 From `workload/integration-service`:
 
@@ -102,13 +102,13 @@ uv run ruff check src
 uv run mercurio --help
 ```
 
-## Other repository guides
+## 📚 Other Repository Guides
 
 - [Infrastructure](infrastructure/README.md)
 - [Repository scripts](script/README.md)
 - [GitHub Actions](.github/workflows/README.md)
 
-## Contributing
+## 🤝 Contributing
 
 Keep ingestion configurations, schemas, and database definitions aligned.
 Run the relevant tests and linters before submitting changes. Do not commit
