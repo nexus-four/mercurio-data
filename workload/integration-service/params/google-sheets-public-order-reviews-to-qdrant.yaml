@@ -4,7 +4,7 @@ extract:
   sheet_id: 1295637671
 load:
   type: qdrant
-  record_schema_file: schema/order_reviews.json
+  record_schema_file: schema/order-reviews.json
   collection_name: order_reviews
   page_content_field: review_comment_message
   metadata_fields:
