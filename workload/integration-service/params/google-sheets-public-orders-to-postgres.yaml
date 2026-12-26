@@ -1,0 +1,9 @@
+extract:
+  type: google-sheets-public
+  spreadsheet_id: 1tw9sOHIqi8HMA9a8pAq-AcWCiSKeMYDAee_qFEA92o8
+  sheet_id: 1314076029
+load:
+  type: postgres
+  record_schema_file: schema/orders.json
+  table_name: orders
+  table_schema: public

@@ -1,85 +1,89 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Product",
-  "description": "Schema representing a single product record.",
+  "title": "OlistProducts",
+  "description": "Draft 2020-12 JSON Schema for products (aligned with mercurio-processing).",
   "type": "object",
   "properties": {
     "product_id": {
       "type": "string",
-      "description": "Unique identifier for the product.",
-      "maxLength": 20,
-      "examples": ["PROD-1001"]
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
     },
-    "sku": {
-      "type": "string",
-      "description": "Stock Keeping Unit identifier.",
-      "maxLength": 50,
-      "examples": ["ELC-WH-001"]
-    },
-    "name": {
-      "type": "string",
-      "description": "Display name of the product.",
-      "minLength": 1,
-      "maxLength": 255
-    },
-    "description": {
-      "type": ["string", "null"],
-      "description": "Detailed description of the product."
-    },
-    "category": {
-      "type": "string",
-      "description": "Primary product category.",
+    "product_category_name": {
+      "type": [
+        "string",
+        "null"
+      ],
       "maxLength": 100
     },
-    "brand": {
-      "type": ["string", "null"],
-      "description": "Manufacturer or brand name.",
+    "product_name_lenght": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "product_description_lenght": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "product_photos_qty": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "product_weight_g": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "product_length_cm": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "product_height_cm": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "product_width_cm": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "product_category_name_english": {
+      "type": [
+        "string",
+        "null"
+      ],
       "maxLength": 100
-    },
-    "price": {
-      "type": "number",
-      "description": "Unit price of the product.",
-      "minimum": 0
-    },
-    "currency": {
-      "type": "string",
-      "description": "ISO 4217 3-letter currency code.",
-      "pattern": "^[A-Z]{3}$",
-      "default": "USD"
-    },
-    "stock_quantity": {
-      "type": "integer",
-      "description": "Available inventory count.",
-      "minimum": 0,
-      "default": 0
-    },
-    "weight_kg": {
-      "type": ["number", "null"],
-      "description": "Weight of the product in kilograms.",
-      "minimum": 0
-    },
-    "is_active": {
-      "type": "boolean",
-      "description": "Whether the product is currently active for sale.",
-      "default": true
-    },
-    "created_at": {
-      "type": "string",
-      "format": "date-time",
-      "description": "ISO 8601 timestamp when the product record was created."
     }
   },
   "required": [
     "product_id",
-    "sku",
-    "name",
-    "description",
-    "category",
-    "price",
-    "currency",
-    "stock_quantity",
-    "is_active",
-    "created_at"
+    "product_category_name",
+    "product_name_lenght",
+    "product_description_lenght",
+    "product_photos_qty",
+    "product_weight_g",
+    "product_length_cm",
+    "product_height_cm",
+    "product_width_cm"
   ],
   "additionalProperties": false
 }

@@ -1,0 +1,9 @@
+extract:
+  type: google-sheets-public
+  spreadsheet_id: 1PAr9qjIr1Krc3Tugw26m9FcuAFZZO8AoobkHmLXqdEA
+  sheet_id: 241380965
+load:
+  type: postgres
+  record_schema_file: schema/product-category-name-translation.json
+  table_name: product_category_name_translation
+  table_schema: public

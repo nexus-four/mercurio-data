@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OlistOrders",
+  "description": "Draft 2020-12 JSON Schema for orders (aligned with mercurio-processing).",
+  "type": "object",
+  "properties": {
+    "order_id": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "customer_id": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 32,
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "order_status": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32
+    },
+    "order_purchase_timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "order_approved_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "order_delivered_carrier_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "order_delivered_customer_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "order_estimated_delivery_date": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "order_id",
+    "customer_id",
+    "order_status",
+    "order_purchase_timestamp",
+    "order_estimated_delivery_date"
+  ],
+  "additionalProperties": false
+}
