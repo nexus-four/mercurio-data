@@ -19,6 +19,7 @@
 *.pem
 *.srl
 *.toml
+!workload/integration-service/pyproject.toml
 
 # Dependency directories (remove the comment below to include it)
 # vendor/

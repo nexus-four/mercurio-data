@@ -7,9 +7,9 @@ from langchain_openai import OpenAIEmbeddings
 from qdrant_client import QdrantClient
 
 from adapter.inbound.cli import app as cli
-from adapter.outbound.google_sheets.extractor import GoogleSheetsRequest
-from adapter.outbound.qdrant.loader import QdrantLoadParams
-from infrastructure.providers import IntegrationProvider
+from adapter.outbound.extractor.google_sheets.extractor import GoogleSheetsRequest
+from adapter.outbound.loader.qdrant.loader import QdrantLoadParams
+from container.providers import IntegrationProvider
 
 
 class FakeExtractor:
@@ -148,7 +148,14 @@ def test_cli_uses_env_file_or_existing_environment(
 
     monkeypatch.setattr(cli, "QdrantLoader", make_loader)
 
-    arguments = ["--params-file", str(params_file), "--batch-size", "1"]
+    arguments = [
+        "batch",
+        "ingest",
+        "--params-file",
+        str(params_file),
+        "--batch-size",
+        "1",
+    ]
     if use_env_file:
         arguments.extend(["--env-file", str(env_file)])
     cli.main(arguments)
@@ -166,7 +173,7 @@ def test_cli_rejects_params_without_a_destination(tmp_path) -> None:
     params_file.write_text("extract:\n  spreadsheet_id: sheet-id\n")
 
     with pytest.raises(SystemExit) as error:
-        cli.main(["--params-file", str(params_file)])
+        cli.main(["batch", "ingest", "--params-file", str(params_file)])
 
     assert error.value.code == 2
 
@@ -235,7 +242,19 @@ def test_cli_rejects_unknown_adapter_types(
     params_file.write_text(content)
 
     with pytest.raises(SystemExit) as error:
-        cli.main(["--params-file", str(params_file)])
+        cli.main(["batch", "ingest", "--params-file", str(params_file)])
 
     assert error.value.code == 2
     assert message in capsys.readouterr().err
+
+
+def test_cli_exposes_batch_ingest_help(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as error:
+        cli.main(["batch", "ingest", "--help"])
+
+    assert error.value.code == 0
+    output = capsys.readouterr().out
+    assert output.startswith("usage: mercurio batch ingest")
+    assert "--params-file" in output
+    assert "--env-file" in output
+    assert "--batch-size" in output

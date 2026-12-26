@@ -3,8 +3,8 @@ from collections.abc import Iterator
 from typing import Any, Self
 
 import pytest
-from adapter.outbound.qdrant import loader as qdrant_loader
-from adapter.outbound.qdrant.loader import (
+from adapter.outbound.loader.qdrant import loader as qdrant_loader
+from adapter.outbound.loader.qdrant.loader import (
     QdrantLoader,
     QdrantLoadParams,
 )

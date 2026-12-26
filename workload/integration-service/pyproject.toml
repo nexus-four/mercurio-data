@@ -1,0 +1,48 @@
+[project]
+name = "integration-service"
+version = "0.1.0"
+description = "Integration service workload for Mercurio AI"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "dishka>=1.10.1",
+    "cytoolz>=1.0.0",
+    "google-auth[requests]>=2.63.7",
+    "langchain-core>=1.9.5",
+    "langchain-openai>=1.8.10",
+    "langchain-qdrant>=1.2.0",
+    "langchain-text-splitters>=1.0.0",
+    "orjson>=3.13.0",
+    "qdrant-client>=1.15.1",
+    "requests>=2.34.2",
+    "sqlalchemy>=2.0.0",
+    "psycopg[binary]>=3.2.0",
+    "python-dotenv>=1.0.0",
+    "pyyaml>=6.0.0",
+    "jsonschema>=4.0.0",
+    "urllib3>=2.8.1",
+]
+
+[project.scripts]
+mercurio = "adapter.inbound.cli.app:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "ruff>=0.11.0",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+
+[tool.pytest.ini_options]
+testpaths = ["src"]
+
+[tool.uv.build-backend]
+module-root = "src"
+namespace = true
+
+[build-system]
+requires = ["uv_build>=0.12.22,<0.13.0"]
+build-backend = "uv_build"

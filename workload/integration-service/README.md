@@ -15,14 +15,14 @@ The package follows hexagonal boundaries:
 
 ### Ingestion use case
 
-`Ingestion` orchestrates an extractor and loader with a prepare/execute/cleanup
-lifecycle. It streams extracted records through configurable batches and works
-with both the Qdrant and PostgreSQL adapters.
+`BatchIngestionUseCase` orchestrates an extractor and loader with a
+prepare/execute/cleanup lifecycle. It streams extracted records through
+configurable batches and works with both the Qdrant and PostgreSQL adapters.
 
 ```python
-from application.use_case.ingestion import Ingestion
+from application.use_case.batch_ingestion import BatchIngestionUseCase
 
-ingestion = Ingestion(
+ingestion = BatchIngestionUseCase(
     extractor,
     extractor_params,
     loader,
@@ -68,7 +68,7 @@ with `orjson`, retries transient `429` and `5xx` responses, and requests dates
 as formatted strings rather than Sheets serial numbers.
 
 ```python
-from adapter.outbound.google_sheets.extractor import (
+from adapter.outbound.extractor.google_sheets.extractor import (
     GoogleSheetsExtractor,
     GoogleSheetsRequest,
 )
@@ -115,7 +115,7 @@ The selected Qdrant collection must already exist and have vector dimensions
 compatible with the configured embedding model.
 
 ```python
-from adapter.outbound.qdrant.loader import (
+from adapter.outbound.loader.qdrant.loader import (
     QdrantLoadParams,
     QdrantLoader,
 )
@@ -141,7 +141,7 @@ records are schema-validated and declared defaults are applied first. Configure
 fallback.
 
 ```python
-from adapter.outbound.postgres.loader import (
+from adapter.outbound.loader.postgres.loader import (
     PostgresLoadParams,
     PostgresLoader,
 )
@@ -181,7 +181,7 @@ environment variables already provided by the container or server. When an env
 file is provided, existing process environment variables take precedence.
 
 ```bash
-uv run integration-service-cli \
+uv run mercurio batch ingest \
   --params-file params/google-sheets-public-to-postgres.yaml \
   --env-file .env \
   --batch-size 250
@@ -203,7 +203,8 @@ From this directory:
 uv sync --group dev
 uv run pytest
 uv run ruff check src
-uv run integration-service-cli --help
+uv run mercurio --help
+uv run mercurio batch ingest --help
 ```
 
 The repository root Makefile can build and run the container with:

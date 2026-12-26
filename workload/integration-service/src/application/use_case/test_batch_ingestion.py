@@ -1,7 +1,8 @@
 from collections.abc import Iterable, Sequence
 
 import pytest
-from application.use_case.ingestion import Ingestion
+
+from application.use_case.batch_ingestion import BatchIngestionUseCase
 
 
 class FakeExtractor:
@@ -53,7 +54,7 @@ def test_execute_extracts_and_loads_in_batches(
         [{"id": 1}, {"id": 2}, {"id": 3}, {"id": 4}, {"id": 5}]
     )
     loader = FakeLoader()
-    ingestion = Ingestion(
+    ingestion = BatchIngestionUseCase(
         extractor,
         "source",
         loader,
@@ -78,7 +79,7 @@ def test_execute_extracts_and_loads_in_batches(
 
 
 def test_execute_requires_prepare() -> None:
-    ingestion = Ingestion(
+    ingestion = BatchIngestionUseCase(
         FakeExtractor([]),
         "source",
         FakeLoader(),
@@ -90,7 +91,7 @@ def test_execute_requires_prepare() -> None:
 
 
 def test_execute_only_once_per_prepared_lifecycle() -> None:
-    ingestion = Ingestion(
+    ingestion = BatchIngestionUseCase(
         FakeExtractor([{"id": 1}]),
         "source",
         FakeLoader(),
@@ -107,7 +108,7 @@ def test_execute_only_once_per_prepared_lifecycle() -> None:
 
 def test_rejects_non_positive_batch_size() -> None:
     with pytest.raises(ValueError, match="batch_size"):
-        Ingestion(
+        BatchIngestionUseCase(
             FakeExtractor([]),
             "source",
             FakeLoader(),

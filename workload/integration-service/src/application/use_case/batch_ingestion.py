@@ -7,7 +7,7 @@ from application.port.outbound.loader import LoaderPort
 logger = logging.getLogger(__name__)
 
 
-class Ingestion[
+class BatchIngestionUseCase[
     ExtractorParamsT,
     LoaderParamsT,
     RecordT,
