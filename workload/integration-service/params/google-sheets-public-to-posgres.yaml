@@ -1,0 +1,6 @@
+source_type: google-sheets-public
+destination_type: postgres
+sheet_name: olist_customers_dataset
+table_name: customers
+record_schema_file: schema/customers.json
+timestamp_format: "%Y-%m-%dT%H:%M:%SZ"
