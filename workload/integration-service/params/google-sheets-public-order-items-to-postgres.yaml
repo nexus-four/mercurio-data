@@ -4,6 +4,6 @@ extract:
   sheet_id: 477533522
 load:
   type: postgres
-  record_schema_file: schema/order_items.json
+  record_schema_file: schema/order-items.json
   table_name: order_items
   table_schema: public
