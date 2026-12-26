@@ -3,7 +3,7 @@ from collections.abc import Iterator
 
 import pytest
 import sqlalchemy as sa
-from adapter.outbound.postgres.loader import PostgresLoader, PostgresLoadParams
+from adapter.outbound.loader.postgres.loader import PostgresLoader, PostgresLoadParams
 from sqlalchemy.engine import Engine
 
 
